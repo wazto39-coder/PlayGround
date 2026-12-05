@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#9ee7df" />
+  <title>FISHING WORLD — Pixel Seas</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="game-shell">
+    <canvas id="world" aria-label="Fishing World game"></canvas>
+    <div class="vignette"></div>
+    <header class="topbar">
+      <button class="brand" id="homeBtn" aria-label="Fishing World home"><span class="brand-icon">🐟</span><span>FISHING<br><b>WORLD</b></span></button>
+      <div class="island-pill"><span class="pin">⌖</span><span id="islandName">SUNBEAM COVE</span><i></i><small id="weatherName">SUNNY · 2:30 PM</small></div>
+      <div class="top-actions"><button class="icon-btn" id="soundBtn" title="Toggle sound">♫</button><button class="icon-btn" id="helpBtn" title="How to play">?</button><button class="profile" id="profileBtn"><span class="avatar-mini">✿</span><span>SKIPPER</span><b>⌄</b></button></div>
+    </header>
+
+    <section class="stats-card panel">
+      <div class="level-line"><span class="level-badge" id="level">1</span><span class="level-label">ANGLER LEVEL</span><span class="xp-text" id="xpText">0 / 100 XP</span></div>
+      <div class="xp-track"><span id="xpFill"></span></div>
+      <div class="wallet"><span>🪙 <b id="coins">125</b></span><span class="streak">✦ <b id="streak">0</b> caught today</span></div>
+    </section>
+
+    <aside class="quest-card panel" id="questCard">
+      <div class="card-kicker"><span>✦ DAILY QUEST</span><button id="questToggle" aria-label="Collapse quest">−</button></div>
+      <strong id="questTitle">A GOOD FIRST CATCH</strong>
+      <div class="quest-progress"><span id="questProgress"></span></div>
+      <div class="quest-bottom"><small id="questCount">Catch 3 fish · 0/3</small><span>🪙 80</span></div>
+    </aside>
+
+    <div class="right-rail">
+      <button class="rail-button" id="bagBtn"><span>🎒</span><small>BAG</small><b id="bagCount">0</b></button>
+      <button class="rail-button" id="bookBtn"><span>📖</span><small>FISH</small></button>
+      <button class="rail-button" id="mapBtn"><span>🗺️</span><small>MAP</small></button>
+      <button class="rail-button" id="shopBtn"><span>🏪</span><small>SHOP</small></button>
+    </div>
+
+    <div class="toast" id="toast"></div>
+    <div class="fish-alert" id="fishAlert"><span>❕</span><b>A FISH IS BITING!</b><small>Tap REEL or press SPACE!</small></div>
+    <div class="catch-flash" id="catchFlash"></div>
+    <div class="fishing-hud" id="fishingHud">
+      <div class="hud-head"><span>🎣</span><b id="fishingTitle">CAST YOUR LINE</b><span class="hud-hint" id="fishingHint">SPACE</span></div>
+      <div class="cast-meter"><span id="castMeterFill"></span><i></i></div>
+      <button class="action-button" id="actionBtn"><span>🎣</span><b>CAST LINE</b><small>SPACE</small></button>
+      <p class="fish-tip" id="fishTip">The best catches are just beyond the dock...</p>
+    </div>
+
+    <div class="bottom-left"><div class="equipped panel"><span class="rod-icon">🎣</span><span><small>EQUIPPED ROD</small><b id="rodName">BAMBOO BEGINNER</b></span><span class="rod-stars">★</span></div><div class="bait-chip" id="baitChip">🪱 <b>WORM BAIT</b> <span>× <i id="baitCount">∞</i></span></div></div>
+    <div class="bottom-right"><div class="controls-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>MOVE</span><kbd>SPACE</kbd><span>FISH</span></div><div class="emote-row"><button data-emote="👋">👋</button><button data-emote="💖">💖</button><button data-emote="✨">✨</button></div></div>
+
+    <div class="mobile-controls"><div class="joystick" id="joystick"><div class="joy-knob" id="joyKnob"></div></div><div class="mobile-actions"><button id="mobileFish">🎣</button><button id="mobileJump">↗</button></div></div>
+
+    <div class="modal-backdrop" id="modalBackdrop"><section class="modal panel" id="modal" aria-live="polite"></section></div>
+    <div class="season-tag"><span class="sun-icon">☀</span> DAY 01 <i></i> MILD BREEZE</div>
+    <div class="world-label"><span class="world-label-icon">⌖</span><span id="worldLabel">SUNBEAM COVE</span><small>STARTER ISLAND</small></div>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
