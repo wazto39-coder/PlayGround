@@ -4,42 +4,150 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
   <meta name="theme-color" content="#071a31" />
+  <meta name="description" content="Fishing World — a cozy pixel-art 3D fishing adventure across six islands." />
   <title>FISHING WORLD — Cast off & discover</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a2941'/%3E%3Ctext x='16' y='23' font-size='19' text-anchor='middle'%3E%F0%9F%8E%A3%3C/text%3E%3C/svg%3E" />
   <link rel="stylesheet" href="style.css" />
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 </head>
 <body>
+  <div class="loading" id="loading">
+    <div class="loading-fish">🐟</div>
+    <h1 class="loading-title">FISHING <span>WORLD</span></h1>
+    <p class="loading-sub">CAST OFF &amp; DISCOVER</p>
+    <div class="loading-bar"><i id="loadBar"></i></div>
+    <p class="loading-text" id="loadText">Tuning the tides…</p>
+  </div>
+
   <main id="game" aria-label="Fishing World game">
-    <canvas id="world" aria-label="Explore Fishing World"></canvas>
+    <canvas id="world" tabindex="-1" aria-label="Explore the 3D island of Fishing World"></canvas>
+    <div class="scene-tint"></div>
+    <div class="scanlines"></div>
     <div class="vignette"></div>
+    <div class="flash" id="flash"></div>
+
     <header class="topbar">
-      <div class="brand"><div class="brand-mark">🎣</div><div><strong>FISHING <i>WORLD</i></strong><small>CAST OFF & DISCOVER</small></div></div>
-      <div class="player-chip"><div class="avatar">🧢</div><div><b id="playerName">Sunny Angler</b><small>LEVEL <span id="level">1</span> <span class="dot">•</span> <span id="xpLabel">0 / 100 XP</span></small></div><div class="xp-track"><span id="xpBar"></span></div></div>
+      <div class="brand" aria-label="Fishing World">
+        <div class="brand-mark">🎣</div>
+        <div><strong>FISHING <i>WORLD</i></strong><small>CAST OFF &amp; DISCOVER</small></div>
+      </div>
+      <button class="player-chip" data-open="anglers" aria-label="Open your angler profile">
+        <div class="avatar">🧢</div>
+        <div class="chip-copy"><b id="playerName">Sunny Angler</b><small>LEVEL <span id="level">1</span><span class="dot">•</span><span id="xpLabel">0 / 100 XP</span></small></div>
+        <div class="xp-track"><span id="xpBar"></span></div>
+      </button>
       <div class="wallet"><span class="coin">✦</span><b id="coins">120</b><small>COINS</small><button class="plus" data-open="shop" aria-label="Open shop">＋</button></div>
     </header>
-    <div class="island-label"><span class="island-pin">◆</span><div><b id="islandName">SUNBEAM COVE</b><small id="weatherLabel">☀ CLEAR SKIES · DAY 01</small></div></div>
-    <aside class="left-rail">
-      <button class="rail-button active" data-open="bag"><span>🎒</span><small>BAG</small></button>
+
+    <div class="island-label">
+      <span class="island-pin">◆</span>
+      <div><b id="islandName">SUNBEAM COVE</b><small id="weatherLabel">☀ CLEAR · 08:24</small></div>
+      <span class="day-badge" id="dayLabel">DAY 01</span>
+    </div>
+
+    <button class="quest-tracker" id="questTracker" data-open="quests" aria-label="Open quests"></button>
+
+    <aside class="left-rail" aria-label="Game menus">
+      <button class="rail-button" data-open="bag"><span>🎒</span><small>BAG</small></button>
       <button class="rail-button" data-open="dex"><span>📖</span><small>FISHDEX</small></button>
-      <button class="rail-button" data-open="quests"><span>📜</span><small>QUESTS</small><i class="notify"></i></button>
+      <button class="rail-button" data-open="quests"><span>📜</span><small>QUESTS</small><i class="notify" id="questNotify"></i></button>
       <button class="rail-button" data-open="map"><span>🗺️</span><small>ISLANDS</small></button>
       <button class="rail-button" data-open="shop"><span>🛒</span><small>SHOP</small></button>
+      <button class="rail-button" data-open="anglers"><span>🧑‍🤝‍🧑</span><small>ANGLERS</small></button>
     </aside>
-    <div class="right-rail">
-      <button class="round-button" id="zoomIn" aria-label="Zoom in">＋</button><button class="round-button" id="zoomOut" aria-label="Zoom out">−</button>
+
+    <div class="right-rail" aria-label="Camera and sound controls">
+      <button class="round-button" id="zoomIn" aria-label="Zoom in">＋</button>
+      <button class="round-button" id="zoomOut" aria-label="Zoom out">−</button>
+      <button class="round-button" id="cameraReset" aria-label="Reset camera">⌖</button>
       <button class="round-button sound" id="soundToggle" aria-label="Toggle sound">♫</button>
+      <button class="round-button" data-open="help" aria-label="Help and settings">?</button>
     </div>
-    <div class="bottom-left"><div class="location-card"><span class="tiny-pin">●</span><div><b id="locationText">PALM-SHADE PIER</b><small>PEACEFUL WATERS</small></div><span class="online"><i></i> 3 anglers</span></div></div>
-    <div class="bottom-center"><button class="action-button cast" id="castButton"><span class="action-icon">🎣</span><span><b>CAST LINE</b><small>F · TAP TO FISH</small></span><kbd>F</kbd></button><button class="action-button boat" id="boatButton"><span class="action-icon">⛵</span><span><b id="boatAction">BOARD BOAT</b><small>TRAVEL BETWEEN ISLANDS</small></span><kbd>E</kbd></button></div>
-    <div class="controls-hint"><span>W A S D</span> MOVE <span>Q / E</span> ROTATE <span>SCROLL</span> ZOOM</div>
-    <div class="mobile-controls" aria-label="Mobile movement controls"><div class="joystick" id="joystick"><div class="joy-knob" id="joyKnob"></div></div><div class="mobile-actions"><button id="mobileCast">🎣</button><button id="mobileInteract">⛵</button></div></div>
-    <div class="toast" id="toast"></div>
-    <div class="fish-notice" id="fishNotice"></div>
+
+    <div class="bottom-left">
+      <div class="location-card">
+        <span class="tiny-pin">●</span>
+        <div><b id="locationText">PALM-SHADE PIER</b><small id="locationSub">PEACEFUL WATERS</small></div>
+        <span class="online"><i></i><b id="onlineCount">1</b> <span id="onlineLabel">angler</span></span>
+      </div>
+    </div>
+
+    <div class="action-dock">
+      <button class="bait-chip" id="baitChip" aria-label="Change bait">
+        <span id="baitIcon">🪱</span>
+        <span><b id="baitLabel">WIGGLY ×10</b><small>CHANGE BAIT</small></span>
+      </button>
+      <div class="action-row">
+        <button class="action-button cast" id="castButton">
+          <span class="action-icon">🎣</span>
+          <span class="action-copy"><b>CAST LINE</b><small id="castSub">F · TAP TO FISH</small></span>
+          <kbd>F</kbd>
+        </button>
+        <button class="action-button interact" id="interactButton">
+          <span class="action-icon" id="interactIcon">💬</span>
+          <span class="action-copy"><b id="interactLabel">TALK</b><small id="interactSub">E · INTERACT</small></span>
+          <kbd>E</kbd>
+        </button>
+      </div>
+    </div>
+
+    <div class="controls-hint"><span>WASD</span> MOVE <span>SHIFT</span> RUN <span>DRAG</span> CAMERA <span>SCROLL</span> ZOOM <span>F</span> CAST <span>E</span> INTERACT</div>
+
+    <div class="mobile-controls" aria-label="Mobile movement controls">
+      <div class="joystick" id="joystick"><div class="joy-knob" id="joyKnob"></div></div>
+      <div class="mobile-cam-hint">DRAG TO LOOK · PINCH TO ZOOM</div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="fish-notice" id="fishNotice" aria-live="polite"></div>
+    <div class="level-up" id="levelUp"><small>LEVEL UP</small><b id="levelUpText">Level 2</b></div>
+
+    <div class="minigame" id="minigame" aria-label="Fishing minigame">
+      <div class="mini-head">
+        <div class="mini-fish"><img id="miniFish" alt="" /><span id="miniFishName">???</span></div>
+        <div class="mini-copy"><small>FISH ON THE LINE</small><b id="fishHint">Hold reel when the marker is in the green zone</b><em id="fishBehavior">Steady swimmer</em></div>
+        <button class="mini-cancel" id="cancelFish" aria-label="Cut line">×</button>
+      </div>
+      <div class="tension-label"><span>LINE TENSION</span><b id="tensionValue">42%</b></div>
+      <div class="tension-track" id="tensionTrack"><div class="sweet-zone" id="sweetZone"></div><div class="tension-marker" id="tensionMarker"></div></div>
+      <div class="catch-progress"><span>REEL PROGRESS</span><div><i id="catchProgress"></i></div></div>
+      <button class="reel-button" id="reelButton">HOLD TO REEL <kbd>SPACE</kbd></button>
+      <small class="mini-foot">Ease off when the line turns red. Keep the marker centered!</small>
+    </div>
+
+    <div class="dialogue" id="dialogue" aria-label="Conversation">
+      <div class="npc-face" id="npcPortrait">🧔🏻</div>
+      <div class="dialogue-copy"><small id="npcRole">ISLAND GUIDE</small><b id="npcName">Old Finn</b><p id="npcLine">The sea is full of little surprises. Cast near the ripples!</p>
+        <div class="dialogue-actions"><button id="dialogueNext">Next →</button><button id="dialogueGift">🎁 Daily gift</button></div>
+      </div>
+      <button class="dialogue-close" id="dialogueClose" aria-label="Close dialogue">×</button>
+    </div>
+
     <div class="modal-backdrop" id="modalBackdrop">
-      <section class="panel" id="panel" role="dialog" aria-modal="true"><div class="panel-head"><div><small class="eyebrow" id="panelEyebrow">YOUR ADVENTURE</small><h2 id="panelTitle">Angler's Bag</h2></div><button class="close" id="closePanel" aria-label="Close">×</button></div><div id="panelBody" class="panel-body"></div></section>
+      <section class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
+        <header class="panel-head"><div><small class="eyebrow" id="panelEyebrow">YOUR ADVENTURE</small><h2 id="panelTitle">Angler's Bag</h2></div><button class="close" id="closePanel" aria-label="Close">×</button></header>
+        <div id="panelBody" class="panel-body"></div>
+      </section>
     </div>
-    <div class="minigame" id="minigame"><div class="mini-top"><span>✦ FISH ON THE LINE! ✦</span><small id="fishHint">Keep the marker in the sweet spot</small></div><div class="tension-label"><span>LINE TENSION</span><b id="tensionValue">42%</b></div><div class="tension-track"><div class="sweet-zone"></div><div class="tension-marker" id="tensionMarker"></div></div><div class="catch-progress"><span>REEL PROGRESS</span><div><i id="catchProgress"></i></div></div><button class="reel-button" id="reelButton">HOLD TO REEL <kbd>SPACE</kbd></button><small class="mini-foot">Ease off if the line turns red · Tap when the fish tires!</small></div>
-    <div class="dialogue" id="dialogue"><div class="npc-face">🧔🏻</div><div><b id="npcName">Old Finn</b><p id="npcLine">The sea is full of little surprises. Cast near the ripples!</p><button id="dialogueNext">Sounds good →</button></div><button class="dialogue-close" id="dialogueClose">×</button></div>
+
+    <div class="catch-overlay" id="catchOverlay">
+      <div class="catch-card" id="catchCard">
+        <div class="catch-spark" id="catchSpark"></div>
+        <span class="catch-kicker">FISH CAUGHT!</span>
+        <div class="catch-art"><img id="catchImg" alt="" /><span id="catchNew" class="new-badge">NEW SPECIES</span></div>
+        <h2 id="catchName">Pebble Perch</h2>
+        <div class="catch-meta"><span id="catchRarity">COMMON</span><span id="catchWeight">1.2 kg</span><span id="catchIsland">Sunbeam Cove</span></div>
+        <div class="catch-rewards">
+          <div><b id="catchXp">+12</b><small>XP</small></div>
+          <div><b id="catchValue">18 ✦</b><small>VALUE</small></div>
+          <div><b id="catchSpecies">1 / 150</b><small>FISHDEX</small></div>
+        </div>
+        <div class="catch-actions"><button id="keepFish" class="pill-button gold">KEEP FISH</button><button id="castAgain" class="pill-button">CAST AGAIN</button></div>
+      </div>
+    </div>
+    <div class="confetti" id="confetti" aria-hidden="true"></div>
   </main>
-  <script src="game.js"></script>
+
+  <script type="module" src="game.js"></script>
 </body>
 </html>
