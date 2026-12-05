@@ -9,6 +9,7 @@
 </head>
 <body>
   <main id="game" aria-label="Fishing World game">
+    <canvas id="world3d" aria-label="Explore the 3D world"></canvas>
     <canvas id="world" aria-label="Explore Fishing World"></canvas>
     <div class="vignette"></div>
     <header class="topbar">
@@ -41,5 +42,7 @@
     <div class="dialogue" id="dialogue"><div class="npc-face">🧔🏻</div><div><b id="npcName">Old Finn</b><p id="npcLine">The sea is full of little surprises. Cast near the ripples!</p><button id="dialogueNext">Sounds good →</button></div><button class="dialogue-close" id="dialogueClose">×</button></div>
   </main>
   <script src="game.js"></script>
+  <script type="module" src="world3d.js"></script>
+  <script>setTimeout(()=>{if(!window.fw3dReady){const c=document.getElementById('world');c.style.opacity='1';c.style.pointerEvents='auto';document.getElementById('world3d').style.display='none'}},6000)</script>
 </body>
 </html>
