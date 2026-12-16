@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>NEON STRIKE</title>
+  <style>
+    *{box-sizing:border-box} html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#06090c;font-family:Arial,sans-serif;user-select:none} canvas{display:block}
+    #hud{position:fixed;inset:0;pointer-events:none;color:#fff;text-shadow:0 2px 6px #000} 
+    #top{position:absolute;top:20px;left:50%;transform:translateX(-50%);display:flex;gap:22px;font-weight:800;font-size:14px;letter-spacing:1px}
+    .panel{background:rgba(4,10,13,.72);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:8px 14px;backdrop-filter:blur(5px)}
+    #health{position:absolute;left:28px;bottom:26px;width:210px}.bar{height:7px;background:rgba(255,255,255,.12);margin-top:7px}.fill{height:100%;background:#ffb52e;width:100%;transition:.15s}
+    #ammo{position:absolute;right:28px;bottom:20px;text-align:right}.ammoBig{font-size:44px;font-weight:900;line-height:.9}.ammoSub{font-size:13px;color:#bac5c8;margin-top:7px}
+    #crosshair{position:absolute;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%)}
+    #crosshair:before,#crosshair:after{content:"";position:absolute;background:#f5d967;box-shadow:0 0 4px #000}.crossh{width:18px;height:2px;left:0;top:8px}.crossv{height:18px;width:2px;top:0;left:8px}
+    #crosshair i{position:absolute;display:block;width:4px;height:4px;border:1px solid #fff;border-radius:50%;left:7px;top:7px}
+    #start,#gameover{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(10,20,23,.6),rgba(3,6,8,.94));pointer-events:auto;text-align:center}
+    .card{width:min(540px,calc(100% - 36px));padding:38px 28px;border:1px solid rgba(255,213,78,.35);background:rgba(5,10,12,.88);box-shadow:0 20px 80px #000;border-radius:14px}
+    h1{margin:0 0 6px;font-size:54px;letter-spacing:5px;color:#ffd54e}.sub{color:#b6c1c2;letter-spacing:3px;font-size:12px;margin-bottom:28px}.btn{border:0;background:#ffd54e;color:#16120a;font-weight:900;font-size:15px;padding:14px 34px;border-radius:5px;cursor:pointer;letter-events:1px}.btn:hover{background:#ffe58a}
+    .how{display:flex;justify-content:center;gap:20px;margin-top:24px;color:#7f9294;font-size:12px}.key{display:inline-block;border:1px solid #5b6869;border-radius:3px;padding:4px 7px;margin-right:5px;color:#dce7e8}
+    #gameover{display:none} #hit{position:absolute;left:50%;top:50%;color:#fff;font-size:28px;transform:translate(-50%,-50%) scale(.5);opacity:0}
+    #damage{position:absolute;inset:0;border:0 solid rgba(255,45,35,.8);pointer-events:none} 
+    #mobile{display:none;position:absolute;inset:0;pointer-events:none}.stick{position:absolute;width:120px;height:120px;border:1px solid rgba(255,255,255,.15);border-radius:50%;bottom:42px;left:24px;pointer-events:auto}.knob{position:absolute;width:52px;height:52px;border-radius:50%;background:rgba(255,213,78,.35);border:1px solid rgba(255,213,78,.7);left:34px;top:34px}.firebtn{position:absolute;width:86px;height:86px;border-radius:50%;right:28px;bottom:58px;background:rgba(255,213,78,.25);border:2px solid rgba(255,213,78,.8);pointer-events:auto;color:#fff;text-align:center;line-height:82px;font-weight:900}
+    @media(max-width:800px),(pointer:coarse){#mobile{display:block}.how{display:none}#health{left:16px;width:145px;bottom:18px}#ammo{right:16px;bottom:18px}.stick{bottom:36px}.firebtn{bottom:42px}h1{font-size:38px}}
+  </style>
+</head>
+<body>
+<div id="hud">
+  <div id="top"><div class="panel">SCORE <span id="score">0000</span></div><div class="panel">TIME <span id="time">01:30</span></div><div class="panel">KILLS <span id="kills">0</span></div></div>
+  <div id="health"><b>HEALTH</b><div id="healthNum">100</div><div class="bar"><div class="fill" id="healthFill"></div></div></div>
+  <div id="ammo"><div class="ammoBig"><span id="ammoNum">30</span><span style="color:#738184;font-size:20px"> / 120</span></div><div class="ammoSub">RIFLE · AUTO</div></div>
+  <div id="crosshair"><span class="crossh"></span><span class="crossv"></span><i></i></div><div id="hit">✚</div><div id="damage"></div>
+  <div id="start"><div class="card"><h1>NEON STRIKE</h1><div class="sub">3D ARENA</div><button class="btn" id="play">เริ่มเกม</button><div class="how"><span><b class="key">WASD</b>เคลื่อนที่</span><span><b class="key">MOUSE</b>เล็ง</span><span><b class="key">R</b>เติมกระสุน</span></div></div></div>
+  <div id="gameover"><div class="card"><h1 id="endTitle">MISSION OVER</h1><div class="sub" id="endStats"></div><button class="btn" id="again">เล่นอีกครั้ง</button></div></div>
+  <div id="mobile"><div class="stick" id="stick"><div class="knob" id="knob"></div></div><div class="firebtn" id="fire">FIRE</div></div>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x090d10); scene.fog=new THREE.Fog(0x090d10,18,48);
+const camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,.1,100); camera.position.set(0,1.7,8);
+const renderer=new THREE.WebGLRenderer({antialias:true}); renderer.setSize(innerWidth,innerHeight); renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; document.body.prepend(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0x9bc5cc,0x17110a,1.8));
+const sun=new THREE.DirectionalLight(0xffe7b3,2.1); sun.position.set(-8,18,8); sun.castShadow=true; sun.shadow.mapSize.set(1024,1024); sun.shadow.camera.left=sun.shadow.camera.bottom=-18; sun.shadow.camera.right=sun.shadow.camera.top=18; scene.add(sun);
+
+// Arena
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(44,44),new THREE.MeshStandardMaterial({color:0x283034,roughness:.78,metalness:.12})); floor.rotation.x=-Math.PI/2; floor.receiveShadow=true; scene.add(floor);
+const grid=new THREE.GridHelper(44,44,0x526268,0x3b474a); grid.position.y=.012; scene.add(grid);
+const walls=[];
+function box(x,y,z,sx,sy,sz,color=0x3b4649){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),new THREE.MeshStandardMaterial({color,roughness:.65,metalness:.25}));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;scene.add(m);walls.push(m);return m}
+// outer walls
+box(0,1.6,-22,44,3.2,.7,0x252d2f);box(0,1.6,22,44,3.2,.7,0x252d2f);box(-22,1.6,0,.7,3.2,44,0x252d2f);box(22,1.6,0,.7,3.2,44,0x252d2f);
+// cover and industrial structures
+for(const p of [[-10,0,-8,5,2.2,2],[10,0,-8,5,2.2,2],[-10,0,8,5,2.2,2],[10,0,8,5,2.2,2],[-3,0,-14,7,2.8,2],[3,0,14,7,2.8,2]])box(p[0],p[1]+p[4]/2,p[2],p[3],p[4],p[5],0x465357);
+box(0,2,-1,8,4,2,0x303b3d); box(-16,1.5,-16,4,3,4,0x303b3d); box(16,1.5,16,4,3,4,0x303b3d);
+// glowing details
+for(const x of [-20,-12,-4,4,12,20]){const bar=new THREE.Mesh(new THREE.BoxGeometry(.08,.04,44),new THREE.MeshBasicMaterial({color:0xf0b72c}));bar.position.set(x,.018,0);scene.add(bar)}
+
+// weapon held in view
+const gun=new THREE.Group();
+const gunMat=new THREE.MeshStandardMaterial({color:0x171c1d,metalness:.75,roughness:.28});
+const grip=new THREE.Mesh(new THREE.BoxGeometry(.32,.48,.8),gunMat);grip.position.set(.05,-.08,.05);gun.add(grip);
+const barrel=new THREE.Mesh(new THREE.BoxGeometry(.28,.25,1.35),gunMat);barrel.position.set(.05,.18,-.38);gun.add(barrel);
+const sight=new THREE.Mesh(new THREE.BoxGeometry(.12,.13,.18),gunMat);sight.position.set(.05,.38,-.52);gun.add(sight);
+const accent=new THREE.Mesh(new THREE.BoxGeometry(.34,.035,.86),new THREE.MeshBasicMaterial({color:0xf0b72c}));accent.position.set(.05,.32,-.25);gun.add(accent);
+camera.add(gun); gun.position.set(.55,-.5,-1.05); gun.rotation.set(-.08,-.05,0); scene.add(camera);
+
+let yaw=0,pitch=0,keys={},playing=false,health=100,ammo=30,reserve=120,score=0,kills=0,timeLeft=90,last=performance.now(),cooldown=0,mouseDown=false,reloading=false;
+const enemies=[]; const bullets=[]; const particles=[];
+
+function makeEnemy(pos){
+ const g=new THREE.Group();
+ const body=new THREE.Mesh(new THREE.CapsuleGeometry(.42,1.05,4,8),new THREE.MeshStandardMaterial({color:0x8d2f28,roughness:.55}));body.position.y=1.05;body.castShadow=true;g.add(body);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.35,12,8),new THREE.MeshStandardMaterial({color:0x9b9b8c,roughness:.5}));head.position.y=2.05;head.castShadow=true;g.add(head);
+ const eye=new THREE.Mesh(new THREE.BoxGeometry(.55,.09,.05),new THREE.MeshBasicMaterial({color:0xffaa36}));eye.position.set(0,2.08,.29);g.add(eye);
+ g.position.copy(pos);g.userData.hp=100;g.userData.speed=.9+Math.random()*0.55;g.userData.hit=0;g.userData.shoot=1+Math.random()*2;scene.add(g);enemies.push(g);
+}
+for(let i=0;i<6;i++)spawnEnemy();
+function spawnEnemy(){let x,z;do{x=(Math.random()-.5)*36;z=(Math.random()-.5)*36}while(Math.hypot(x-camera.position.x,z-camera.position.z)<10);makeEnemy(new THREE.Vector3(x,0,z))}
+
+function updateHud(){document.getElementById('healthNum').textContent=Math.max(0,Math.ceil(health));document.getElementById('healthFill').style.width=Math.max(0,health)+'%';document.getElementById('ammoNum').textContent=ammo;document.getElementById('score').textContent=String(score).padStart(4,'0');document.getElementById('kills').textContent=kills;let m=Math.floor(timeLeft/60),s=Math.floor(timeLeft%60);document.getElementById('time').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')}
+
+function shoot(){if(!playing||reloading||cooldown>0)return; if(ammo<=0){reload();return}ammo--;cooldown=.105;
+ gun.position.z=-.92; setTimeout(()=>gun.position.z=-1.05,70);
+ const origin=camera.position.clone();const dir=new THREE.Vector3();camera.getWorldDirection(dir);
+ const muzzle=new THREE.Vector3(.55,-.35,-1.45).applyMatrix4(camera.matrixWorld);
+ const flash=new THREE.PointLight(0xffbe55,5,5);flash.position.copy(muzzle);scene.add(flash);setTimeout(()=>scene.remove(flash),40);
+ const ray=new THREE.Raycaster(origin,dir);const hits=ray.intersectObjects(enemies,true);
+ let hit=null,dist=60;if(hits.length){for(const h of hits){const e=h.object.parent;if(enemies.includes(e)&&h.distance<dist){hit=e;dist=h.distance}}}
+ if(hit){hit.userData.hp-=34;hit.userData.hit=.12;score+=10;document.getElementById('hit').style.opacity=1;setTimeout(()=>document.getElementById('hit').style.opacity=0,80);burst(h.object? h.point:new THREE.Vector3(),0xffb44a);if(hit.userData.hp<=0){scene.remove(hit);enemies.splice(enemies.indexOf(hit),1);kills++;score+=100;setTimeout(spawnEnemy,1800)}}
+ updateHud();}
+function burst(pos,color){for(let i=0;i<7;i++){const p=new THREE.Mesh(new THREE.BoxGeometry(.035,.035,.035),new THREE.MeshBasicMaterial({color}));p.position.copy(pos);p.velocity=new THREE.Vector3((Math.random()-.5)*3,(Math.random()-.2)*3,(Math.random()-.5)*3);scene.add(p);particles.push(p)}}
+function reload(){if(reloading||ammo===30||reserve===0)return;reloading=true;gun.rotation.x=-.35;setTimeout(()=>{let n=Math.min(30-ammo,reserve);ammo+=n;reserve-=n;gun.rotation.x=-.08;reloading=false;updateHud()},1200)}
+
+function damage(amount){health-=amount;const d=document.getElementById('damage');d.style.borderWidth='18px';setTimeout(()=>d.style.borderWidth='0',120);updateHud();if(health<=0)end(false)}
+function end(won){playing=false;document.exitPointerLock?.();document.getElementById('gameover').style.display='flex';document.getElementById('endTitle').textContent=won?'TIME UP':'ELIMINATED';document.getElementById('endStats').textContent=`คะแนน ${score} · กำจัด ${kills} ศัตรู`}
+
+function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.05);last=now;
+ if(playing){timeLeft-=dt;if(timeLeft<=0){timeLeft=0;end(true)}cooldown=Math.max(0,cooldown-dt);if(mouseDown)shoot();
+  // movement
+  const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));let move=new THREE.Vector3();if(keys.KeyW)move.add(forward);if(keys.KeyS)move.sub(forward);if(keys.KeyD)move.add(right);if(keys.KeyA)move.sub(right);if(move.length())move.normalize().multiplyScalar(dt*7.2);const nx=camera.position.x+move.x,nz=camera.position.z+move.z;if(Math.abs(nx)<20.5)camera.position.x=nx;if(Math.abs(nz)<20.5)camera.position.z=nz;
+  // enemies
+  for(const e of enemies){const to=camera.position.clone().sub(e.position);const dist=to.length();to.y=0;if(dist>3.2){to.normalize();e.position.addScaledVector(to,e.userData.speed*dt);e.lookAt(camera.position.x,e.position.y,camera.position.z)}e.userData.shoot-=dt;if(dist<12&&e.userData.shoot<=0){e.userData.shoot=1.2+Math.random()*1.8;if(dist<9&&Math.random()<.72)damage(7+Math.floor(Math.random()*7));}if(e.userData.hit>0){e.userData.hit-=dt;e.children[0].material.color.setHex(0xff9a72)}else e.children[0].material.color.setHex(0x8d2f28)}
+  // particles
+  for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.velocity.y-=dt*5;p.position.addScaledVector(p.velocity,dt);p.scale.multiplyScalar(.94);if(p.scale.x<.05){scene.remove(p);particles.splice(i,1)}}
+  updateHud();camera.rotation.set(pitch,yaw,0,'YXZ')
+ }
+ renderer.render(scene,camera)}requestAnimationFrame(animate);
+
+document.getElementById('play').onclick=start;document.getElementById('again').onclick=start;
+function start(){health=100;ammo=30;reserve=120;score=0;kills=0;timeLeft=90;document.getElementById('start').style.display='none';document.getElementById('gameover').style.display='none';for(const e of enemies)scene.remove(e);enemies.length=0;for(let i=0;i<6;i++)spawnEnemy();camera.position.set(0,1.7,8);yaw=0;pitch=0;playing=true;updateHud();renderer.domElement.requestPointerLock?.()}
+addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyR')reload();if(e.code==='Escape')document.exitPointerLock?.()});addEventListener('keyup',e=>keys[e.code]=false);
+addEventListener('mousedown',e=>{if(e.target===renderer.domElement){mouseDown=true;if(!document.pointerLockElement)renderer.domElement.requestPointerLock?.()}});addEventListener('mouseup',()=>mouseDown=false);
+addEventListener('mousemove',e=>{if(playing&&document.pointerLockElement){yaw-=e.movementX*.0022;pitch-=e.movementY*.0022;pitch=Math.max(-1.3,Math.min(1.3,pitch))}});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+// touch controls
+let moveTouch=null,lookTouch=null,startLook={};
+renderer.domElement.addEventListener('touchstart',e=>{if(!playing)return;for(const t of e.changedTouches){if(t.clientX>innerWidth*.55)lookTouch=t.identifier;else moveTouch=t.identifier}}, {passive:false});
+renderer.domElement.addEventListener('touchmove',e=>{if(!playing)return;for(const t of e.changedTouches){if(t.identifier===lookTouch){if(startLook.x!=null){yaw-=(t.clientX-startLook.x)*.008;pitch-=(t.clientY-startLook.y)*.008;pitch=Math.max(-1.3,Math.min(1.3,pitch))}startLook={x:t.clientX,y:t.clientY}}}}, {passive:false});
+renderer.domElement.addEventListener('touchend',e=>{for(const t of e.changedTouches){if(t.identifier===lookTouch){lookTouch=null;startLook={}}if(t.identifier===moveTouch)moveTouch=null}},{passive:false});
+const stick=document.getElementById('stick'),knob=document.getElementById('knob');let stickTouch=null;
+stick.addEventListener('touchstart',e=>{stickTouch=e.changedTouches[0].identifier;e.preventDefault()}, {passive:false});stick.addEventListener('touchmove',e=>{for(const t of e.changedTouches)if(t.identifier===stickTouch){const r=stick.getBoundingRect();let dx=t.clientX-(r.left+60),dy=t.clientY-(r.top+60);let len=Math.hypot(dx,dy);if(len>38){dx=dx/len*38;dy=dy/len*38}knob.style.transform=`translate(${dx}px,${dy}px)`;keys.KeyW=dy<-10;keys.KeyS=dy>10;keys.KeyA=dx<-10;keys.KeyD=dx>10}e.preventDefault()}, {passive:false});
+stick.addEventListener('touchend',()=>{knob.style.transform='';keys.KeyW=keys.KeyS=keys.KeyA=keys.KeyD=false;stickTouch=null});
+document.getElementById('fire').addEventListener('touchstart',e=>{e.preventDefault();mouseDown=true});document.getElementById('fire').addEventListener('touchend',e=>{e.preventDefault();mouseDown=false});
+</script>
+</body>
+</html>
